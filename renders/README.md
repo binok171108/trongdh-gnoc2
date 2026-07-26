@@ -20,10 +20,10 @@ bằng Chromium headless (WebGL + PBR + GTAO + bloom), xuất ở 3200 × 1800 p
 | Chiều cao thông thuỷ | 2960 |
 | Kệ treo tường | dài 3100, hộc trên sâu 350, hộc dưới sâu 300 (tổng cao 682.5) |
 | Nẹp trang trí kệ trên / dưới | 880.4 / 600 |
-| Kệ góc | sâu 600, 3 khoang 426.7, khoang trên 350 |
-| Bàn làm việc | dài 1100, mặt dày 120, cao 550 tính tới đáy mặt bàn |
+| Tủ sách đứng | rộng 600, 3 khoang 426.7 + khoang trên 350; khoang sâu 600 (trong) và 350 (ngoài); hậu teal / xám xen kẽ |
+| Bàn làm việc | 1100 thông thuỷ tính từ tủ sách (mặt bàn dài 1700), mặt dày 120 |
 | Tủ TV | dài 1800, cao 550, 4 cánh |
-| Tủ áo | sâu 600, cánh 587.5 / 1282.5 / 982.5, đố trên 50 |
+| Tủ áo | rộng 600, sâu 600, cao kịch trần; **1 cánh / khoang**: 982.5 + 1282.5 + 587.5, đố dưới 57.5 + đố trên 50 = 2960 |
 
 ## Dựng lại
 

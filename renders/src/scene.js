@@ -179,8 +179,8 @@ ceil.rotation.x = Math.PI / 2; ceil.position.set(2.4, CEIL, 2.6);
 root.add(ceil);
 
 // back wall (z = 0) + side walls; the left wall carries a window
-bx(matWall, [-0.14, 5.34], [0, CEIL], [-0.14, 0], { r: 0, bevel: 0.001 });
-bx(matWall, [5.20, 5.34], [0, CEIL], [0, 7.4], { axis: 'x', r: 0, bevel: 0.001 });
+bx(matWall, [-0.14, 5.08], [0, CEIL], [-0.14, 0], { r: 0, bevel: 0.001 });
+bx(matWall, [4.94, 5.08], [0, CEIL], [0, 7.4], { axis: 'x', r: 0, bevel: 0.001 });
 
 const WIN = { z0: 1.35, z1: 3.55, y0: 0.60, y1: 2.36 };   // opening in the left wall
 {
@@ -206,42 +206,55 @@ bx(M.alu, [-0.03, 0.01], [WIN.y1 - 0.03, WIN.y1], [WIN.z0, WIN.z1], { axis: 'y',
 bx(M.alu, [-0.03, 0.01], [WIN.y0, WIN.y1], [WIN.z0, WIN.z0 + 0.03], { axis: 'x', r: 0 });
 bx(M.alu, [-0.03, 0.01], [WIN.y0, WIN.y1], [WIN.z1 - 0.03, WIN.z1], { axis: 'x', r: 0 });
 // skirting
-bx(M.white, [0.005, 5.20], [0, 0.075], [0, 0.014], { r: 0 });
+bx(M.white, [0.005, 4.94], [0, 0.075], [0, 0.014], { r: 0 });
 bx(M.white, [0.005, 0.02], [0, 0.075], [0.014, 7.2], { axis: 'x', r: 0 });
-bx(M.white, [5.19, 5.205], [0, 0.075], [0.014, 7.2], { axis: 'x', r: 0 });
+bx(M.white, [4.925, 4.94], [0, 0.075], [0.014, 7.2], { axis: 'x', r: 0 });
 
 // ====================================================================
-//  A — CORNER DISPLAY UNIT (left)   600 deep · 3 × 426.7 bays · 350 top
+//  A — STANDING BOOKCASE (left)  600 wide
+//      4 open bays: 3 × 426.7 + 350 top. Each bay steps in depth — a deep
+//      600 compartment against the wall and a narrow 350 one that lines up
+//      with the wall shelves. Back panels alternate teal / grey.
 // ====================================================================
-const CU = { x0: 0.0, x1: 0.66, z1: 0.60, y0: 0.75 };
-const T = 0.020;                                    // board thickness
-const bays = [0.4267, 0.4267, 0.4267, 0.390];       // 426.7 ×3 + top box
-const R_OUT = [0.13, 0.0, 0.0, 0.0];                // sweeping outer radius (+x/+z)
+const CU = { x0: 0.0, x1: 0.60, z1: 0.60, zn: 0.35, y0: 0.75 };
+const T = 0.025;                                    // board thickness
+const DIV = [0.400, 0.418];                         // vertical divider
+const bays = [0.4267, 0.4267, 0.4267, 0.350];       // 426.7 ×3 + top box
+const R_W = [0.055, 0.030, 0, 0];                   // rounded front edges
+const R_N = [0.100, 0.030, 0, 0];
+const SIDE = 0.022;
 
 let y = CU.y0;
 const cuLevels = [y];
-bx(M.white, [CU.x0, CU.x1], [y, y + T], [0, CU.z1], { axis: 'y', r: R_OUT });
+const shelfPair = (yy) => {
+  bx(M.white, [CU.x0, DIV[1]], [yy, yy + T], [0, CU.z1], { axis: 'y', r: R_W });
+  bx(M.white, [DIV[1], CU.x1], [yy, yy + T], [0, CU.zn], { axis: 'y', r: R_N });
+};
+shelfPair(y);
 y += T;
 for (const b of bays) {
   y += b;
-  bx(M.white, [CU.x0, CU.x1], [y, y + T], [0, CU.z1], { axis: 'y', r: R_OUT });
+  shelfPair(y);
   cuLevels.push(y);
   y += T;
 }
-const CU_TOP = y;                                   // ≈ 2.52
-// outer side panel with the curved front edge, and a slim inner divider
-bx(M.white, [CU.x1 - T, CU.x1], [CU.y0, CU_TOP], [0, CU.z1], { axis: 'x', r: [0, 0.13, 0, 0] });
-bx(M.white, [0.30, 0.30 + 0.016], [CU.y0 + T, CU_TOP - T], [0.02, CU.z1 - 0.02], { axis: 'x', r: 0.006 });
-// teal backs: the left (deep) column reads darker, right column brighter
-bx(M.tealDark, [CU.x0, 0.30], [CU.y0, CU_TOP], [0.014, 0.030], { r: 0.002 });
-bx(M.teal, [0.30, CU.x1], [CU.y0, CU_TOP], [0.014, 0.030], { r: 0.002 });
+const CU_TOP = y;                                   // ≈ 2.48
+// outer side panel with the swept front edge, and the full-depth divider
+bx(M.white, [CU.x1 - SIDE, CU.x1], [CU.y0, CU_TOP], [0, CU.zn], { axis: 'x', r: [0, 0.13, 0, 0] });
+bx(M.white, [DIV[0], DIV[1]], [CU.y0 + T, CU_TOP - T], [0.02, CU.z1], { axis: 'x', r: [0, 0.05, 0, 0] });
+// alternating back panels, bottom bay first
+for (let i = 0; i < bays.length; i++) {
+  const mat = i % 2 ? M.teal : M.carcass;
+  bx(mat, [CU.x0, DIV[0]], [cuLevels[i], cuLevels[i + 1]], [0.014, 0.032], { r: 0.002 });
+  bx(mat, [DIV[1], CU.x1 - SIDE], [cuLevels[i], cuLevels[i + 1]], [0.014, 0.032], { r: 0.002 });
+}
 
 // ====================================================================
 //  B — WALL SHELVES   3100 run · upper 382.5 (350 deep) · lower 300
 // ====================================================================
-const SH = { x0: 0.70, x1: 3.80 };                  // 3100.0
+const SH = { x0: 0.62, x1: 3.72 };                  // 3100.0
 const UP = { y0: 2.0775, y1: 2.4600, d: 0.350 };    // 682.5 total with the lower box
-const LO = { x0: 1.75, x1: 3.80, y0: 1.7775, y1: 2.0775, d: 0.300 };
+const LO = { x0: 1.95, x1: 3.72, y0: 1.7775, y1: 2.0775, d: 0.300 };
 const BT = 0.025;
 
 // upper box
@@ -249,30 +262,30 @@ bx(M.white, [SH.x0, SH.x1], [UP.y1 - BT, UP.y1], [0, UP.d], { axis: 'y', r: [0.0
 bx(M.white, [SH.x0, SH.x1], [UP.y0, UP.y0 + BT], [0, UP.d], { axis: 'y', r: [0.02, 0.02, 0, 0] });
 bx(M.white, [SH.x0, SH.x0 + BT], [UP.y0, UP.y1], [0, UP.d], { axis: 'x', r: [0.02, 0.02, 0, 0] });
 bx(M.white, [SH.x1 - BT, SH.x1], [UP.y0, UP.y1], [0, UP.d], { axis: 'x', r: [0.02, 0.02, 0, 0] });
-bx(M.teal, [1.545, 2.4254], [UP.y0 + BT, UP.y1 - BT], [0.012, 0.030], { r: 0.006 });   // 880.4
+bx(M.teal, [1.580, 2.4604], [UP.y0 + BT, UP.y1 - BT], [0.012, 0.030], { r: 0.006 });   // 880.4
 
 // lower box
 bx(M.white, [LO.x0, LO.x1], [LO.y1 - BT, LO.y1], [0, LO.d], { axis: 'y', r: [0.02, 0.02, 0, 0] });
 bx(M.white, [LO.x0, LO.x1], [LO.y0, LO.y0 + BT], [0, LO.d], { axis: 'y', r: [0.02, 0.02, 0, 0] });
 bx(M.white, [LO.x0, LO.x0 + BT], [LO.y0, LO.y1], [0, LO.d], { axis: 'x', r: [0.02, 0.02, 0, 0] });
 bx(M.white, [LO.x1 - BT, LO.x1], [LO.y0, LO.y1], [0, LO.d], { axis: 'x', r: [0.02, 0.02, 0, 0] });
-bx(M.teal, [2.10, 2.70], [LO.y0 + BT, LO.y1 - BT], [0.012, 0.030], { r: 0.006 });      // 600.0
+bx(M.teal, [2.52, 3.12], [LO.y0 + BT, LO.y1 - BT], [0.012, 0.030], { r: 0.006 });      // 600.0
 
 // LED strips tucked behind the front edge of each shelf
 bx(M.led, [SH.x0 + 0.10, SH.x1 - 0.10], [UP.y0 + 0.004, UP.y0 + 0.012], [UP.d - 0.055, UP.d - 0.035], { r: 0.002 });
 bx(M.led, [LO.x0 + 0.08, LO.x1 - 0.08], [LO.y0 + 0.004, LO.y0 + 0.012], [LO.d - 0.050, LO.d - 0.032], { r: 0.002 });
 
 // ====================================================================
-//  C — FLOATING DESK   1100 run · 120 thick top · 600 deep
+//  C — FLOATING DESK   1100 clear run past the bookcase · 120 top · 600 deep
 // ====================================================================
-const DK = { x0: 0.0, x1: 1.45, z1: 0.62, top: 0.750, th: 0.120 };
+const DK = { x0: 0.0, x1: 1.70, z1: 0.62, top: 0.750, th: 0.120 };   // 600 + 1100
 bx(M.teal, [DK.x0, DK.x1], [DK.top - DK.th, DK.top - 0.018], [0, DK.z1],
   { axis: 'y', r: [0.16, 0, 0, 0], bevel: 0.006 });
 bx(M.graphite, [DK.x0, DK.x1], [DK.top - 0.018, DK.top], [0, DK.z1],
   { axis: 'y', r: [0.16, 0, 0, 0], bevel: 0.004 });
 // drawer box below (two fronts, handle-less with a shadow gap)
-bx(M.tealDark, [0.03, 0.92], [DK.top - DK.th - 0.150, DK.top - DK.th - 0.004], [0.02, DK.z1 - 0.045], { axis: 'y', r: [0.02, 0.02, 0, 0] });
-bx(M.black, [0.472, 0.482], [DK.top - DK.th - 0.146, DK.top - DK.th - 0.004], [DK.z1 - 0.055, DK.z1 - 0.0435], { r: 0, bevel: 0.0008 });
+bx(M.tealDark, [0.03, 1.06], [DK.top - DK.th - 0.150, DK.top - DK.th - 0.004], [0.02, DK.z1 - 0.045], { axis: 'y', r: [0.02, 0.02, 0, 0] });
+bx(M.black, [0.540, 0.550], [DK.top - DK.th - 0.146, DK.top - DK.th - 0.004], [DK.z1 - 0.055, DK.z1 - 0.0435], { r: 0, bevel: 0.0008 });
 
 // ====================================================================
 //  D — CREDENZA   1800 × 550 h · 4 doors
@@ -288,25 +301,36 @@ for (let i = 1; i < 4; i++) {
 }
 
 // ====================================================================
-//  E — TALL WARDROBE   600 deep · panels 587.5 / 1282.5 / 982.5
+//  E — TALL WARDROBE   600 wide × 600 deep
+//      one framed door per compartment: 587.5 / 1282.5 / 982.5
 // ====================================================================
-const WD = { x0: 4.16, x1: 5.16, z1: 0.60 };
-bx(M.carcass, [WD.x0, WD.x1], [0, CEIL], [0, WD.z1 - 0.030], { axis: 'y', r: [0.03, 0.03, 0, 0] });  // carcass
-const F = 0.040;                                     // frame face width
+const WD = { x0: 4.30, x1: 4.90, z1: 0.60 };
+bx(M.carcass, [WD.x0, WD.x1], [0, CEIL], [0, WD.z1 - 0.028], { axis: 'y', r: [0.035, 0.035, 0, 0] });
+bx(M.carcass, [WD.x0 - 0.002, WD.x0 + 0.002], [0, CEIL], [0.02, WD.z1 - 0.03], { axis: 'x', r: 0 });
+// carcass built as two stacked boxes — seam at the top door division
+bx(M.black, [WD.x0 - 0.003, WD.x0 + 0.001], [2.3225, 2.3265], [0.02, WD.z1 - 0.03], { axis: 'y', r: 0, bevel: 0.0008 });
+
+// vertical chain, floor to ceiling: 57.5 + 982.5 + 1282.5 + 587.5 + 50 = 2960
+const RAIL = 0.0575, TOP = 0.050;
+const doors = [[RAIL, RAIL + 0.9825], [RAIL + 0.9825, RAIL + 0.9825 + 1.2825],
+[CEIL - TOP - 0.5875, CEIL - TOP]];
+const FS = 0.044, FR = 0.024;                        // stile / rail face widths
+const GAP = 0.0016;                                  // shadow gap between leaves
 const ZP = [WD.z1 - 0.030, WD.z1 - 0.010];           // teal panel slab
 const ZF = [WD.z1 - 0.026, WD.z1];                   // frame sits proud of the panel
-const panels = [[0.0575, 1.0400], [1.0700, 2.3525], [2.3825, 2.9100]]; // 982.5 / 1282.5 / 587.5
-const mull = WD.x0 + 0.615;
-for (const [a, b] of panels) {
-  for (const [px0, px1] of [[WD.x0 + F, mull - F / 2], [mull + F / 2, WD.x1 - F]]) {
-    bx(M.teal, [px0, px1], [a, b], ZP, { axis: 'y', r: 0.004 });
-  }
+const dx0 = WD.x0 + 0.008, dx1 = WD.x1 - 0.008;
+for (const [a0, b0] of doors) {
+  const a = a0 + GAP, b = b0 - GAP;
+  bx(M.teal, [dx0, dx1], [a, b], ZP, { axis: 'y', r: 0.004 });
+  bx(M.alu, [dx0, dx0 + FS], [a, b], ZF, { axis: 'y', r: 0.004 });          // stiles
+  bx(M.alu, [dx1 - FS, dx1], [a, b], ZF, { axis: 'y', r: 0.004 });
+  bx(M.alu, [dx0, dx1], [a, a + FR], ZF, { axis: 'y', r: 0.004 });          // rails
+  bx(M.alu, [dx0, dx1], [b - FR, b], ZF, { axis: 'y', r: 0.004 });
 }
-for (const [xa, xb] of [[WD.x0, WD.x0 + F], [mull - F / 2, mull + F / 2], [WD.x1 - F, WD.x1]])
-  bx(M.white, [xa, xb], [0, CEIL], ZF, { axis: 'y', r: 0.004 });      // stiles
-for (const [ya, yb] of [[0, 0.0575], [1.0400, 1.0700], [2.3525, 2.3825], [2.9100, CEIL]])
-  bx(M.white, [WD.x0, WD.x1], [ya, yb], ZF, { axis: 'y', r: 0.003 }); // rails
+bx(M.white, [WD.x0, WD.x1], [0, RAIL], ZF, { axis: 'y', r: 0.003 });        // 57.5 bottom rail
+bx(M.white, [WD.x0, WD.x1], [CEIL - TOP, CEIL], ZF, { axis: 'y', r: 0.003 });  // 50 top rail
 
+// ====================================================================
 // wall-hung TV, centred on the credenza
 bx(M.black, [2.15, 3.35], [0.80, 1.50], [0.026, 0.052], { r: 0.008, bevel: 0.002 });
 bx(M.glassScreen, [2.162, 3.338], [0.812, 1.488], [0.052, 0.054], { r: 0.006, bevel: 0.001 });
@@ -378,24 +402,24 @@ function branches(x, y, z, n, len, spread = 0.28) {
 }
 
 // corner unit — books & ceramics on the 426.7 bays
-books(0.055, cuLevels[1] + T, 0.14, 6, 1, 0.92);
-vase(0.19, 0.34, 0.20, 0.045, 0.075, M.ceramicT).position.y = cuLevels[1] + T;
-books(0.355, cuLevels[2] + T, 0.16, 5, -1, 0.86);
-vase(0.53, 0.30, 0.16, 0.05, 0.062, M.ceramicW).position.y = cuLevels[2] + T;
-books(0.055, cuLevels[3] + T, 0.13, 4, 1, 0.8);
-stack(0.36, cuLevels[3] + T, 0.18, 3, 0.17, 0.13);
-vase(0.15, 0.30, 0.19, 0.04, 0.066, M.ceramicW).position.y = cuLevels[0] + T;
+books(0.045, cuLevels[1] + T, 0.14, 6, 1, 0.92);
+vase(0.255, 0.34, 0.20, 0.045, 0.075, M.ceramicT).position.y = cuLevels[1] + T;
+books(0.150, cuLevels[2] + T, 0.16, 5, 1, 0.86);
+vase(0.505, 0.17, 0.155, 0.04, 0.058, M.ceramicW).position.y = cuLevels[2] + T;
+books(0.045, cuLevels[3] + T, 0.13, 4, 1, 0.8);
+stack(0.20, cuLevels[3] + T, 0.20, 3, 0.16, 0.13);
+vase(0.505, 0.18, 0.15, 0.038, 0.052, M.ceramicT).position.y = cuLevels[1] + T;
 
 // wall shelves
-books(0.95, UP.y0 + BT, 0.09, 7, 1, 1.0);
-stack(1.34, UP.y0 + BT, 0.10, 4, 0.19, 0.15);
-const v1 = vase(2.62, 0.16, 0.26, 0.05, 0.085, M.ceramicW); v1.position.y = UP.y0 + BT;
-branches(2.62, UP.y0 + BT + 0.25, 0.16, 4, 0.19, 0.34);
-books(2.95, UP.y0 + BT, 0.10, 6, -1, 0.95);
-const v2 = vase(3.42, 0.15, 0.17, 0.055, 0.07, M.ceramicT); v2.position.y = UP.y0 + BT;
-books(1.90, LO.y0 + BT, 0.08, 5, 1, 0.85);
-stack(2.86, LO.y0 + BT, 0.09, 3, 0.18, 0.14);
-const v3 = vase(3.32, 0.14, 0.155, 0.04, 0.06, M.ceramicW); v3.position.y = LO.y0 + BT;
+books(0.88, UP.y0 + BT, 0.09, 7, 1, 1.0);
+stack(1.27, UP.y0 + BT, 0.10, 4, 0.19, 0.15);
+const v1 = vase(2.66, 0.16, 0.26, 0.05, 0.085, M.ceramicW); v1.position.y = UP.y0 + BT;
+branches(2.66, UP.y0 + BT + 0.25, 0.16, 4, 0.19, 0.34);
+books(2.98, UP.y0 + BT, 0.10, 6, -1, 0.95);
+const v2 = vase(3.46, 0.15, 0.17, 0.055, 0.07, M.ceramicT); v2.position.y = UP.y0 + BT;
+books(2.06, LO.y0 + BT, 0.08, 5, 1, 0.85);
+stack(3.18, LO.y0 + BT, 0.09, 3, 0.18, 0.14);
+const v3 = vase(3.52, 0.14, 0.155, 0.04, 0.06, M.ceramicW); v3.position.y = LO.y0 + BT;
 
 // credenza top
 const v4 = vase(2.10, 0.24, 0.34, 0.06, 0.105, M.ceramicW); v4.position.y = CR.h;
@@ -405,16 +429,16 @@ const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.085, 32, 16, 0, Math.PI *
 bowl.rotation.x = Math.PI; bowl.position.set(3.35, CR.h + 0.055, 0.22); root.add(bowl);
 
 // desk — monitor, keyboard, mug, plant
-const MON = { x: 1.06, y: DK.top, z: 0.16 };
+const MON = { x: 1.20, y: DK.top, z: 0.17 };
 bx(M.graphite, [MON.x - 0.075, MON.x + 0.075], [MON.y, MON.y + 0.012], [MON.z - 0.06, MON.z + 0.06], { axis: 'y', r: 0.03 });
 bx(M.alu, [MON.x - 0.018, MON.x + 0.018], [MON.y + 0.012, MON.y + 0.20], [MON.z - 0.012, MON.z + 0.012], { axis: 'y', r: 0.006 });
 bx(M.black, [MON.x - 0.28, MON.x + 0.28], [MON.y + 0.16, MON.y + 0.50], [MON.z - 0.012, MON.z + 0.006], { r: 0.010, bevel: 0.002 });
 bx(M.glassScreen, [MON.x - 0.272, MON.x + 0.272], [MON.y + 0.168, MON.y + 0.492], [MON.z + 0.006, MON.z + 0.008], { r: 0.008, bevel: 0.001 });
-bx(M.white, [MON.x - 0.17, MON.x + 0.17], [DK.top, DK.top + 0.010], [0.40, 0.525], { axis: 'y', r: 0.008 });   // keyboard
+bx(M.white, [MON.x - 0.19, MON.x + 0.19], [DK.top, DK.top + 0.010], [0.40, 0.535], { axis: 'y', r: 0.008 });   // keyboard
 const mug = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.033, 0.092, 28), M.ceramicW);
-mug.position.set(1.36, DK.top + 0.046, 0.44); root.add(mug);
-const potp = vase(0.80, 0.46, 0.115, 0.05, 0.06, M.ceramicT); potp.position.y = DK.top;
-branches(0.80, DK.top + 0.10, 0.46, 4, 0.15, 0.42);
+mug.position.set(1.55, DK.top + 0.046, 0.44); root.add(mug);
+const potp = vase(0.755, 0.47, 0.115, 0.05, 0.06, M.ceramicT); potp.position.y = DK.top;
+branches(0.755, DK.top + 0.10, 0.47, 4, 0.15, 0.42);
 
 // chair
 (function chair(cx, cz, rot) {
@@ -435,12 +459,12 @@ branches(0.80, DK.top + 0.10, 0.46, 4, 0.15, 0.42);
     g.add(leg);
   }
   root.add(g);
-})(1.04, 1.18, Math.PI * 0.10);
+})(1.33, 1.26, Math.PI * 0.07);
 
 // floor plant beside the wardrobe
 const bigPot = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.115, 0.32, 32), M.ceramicW);
-bigPot.position.set(3.98, 0.16, 0.36); root.add(bigPot);
-branches(3.98, 0.30, 0.36, 6, 0.86, 0.30);
+bigPot.position.set(4.02, 0.16, 0.34); root.add(bigPot);
+branches(4.02, 0.30, 0.34, 6, 0.86, 0.30);
 
 // ====================================================================
 //  LIGHTING
@@ -538,10 +562,10 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const VIEWS = {
-  hero: { pos: [3.90, 1.50, 7.55], tgt: [2.30, 1.44, 0.25], fov: 29 },
-  wide: { pos: [2.60, 1.55, 7.10], tgt: [2.45, 1.50, 0.20], fov: 32 },
-  desk: { pos: [3.40, 1.78, 5.20], tgt: [0.80, 1.42, 0.35], fov: 29 },
-  ward: { pos: [1.50, 1.40, 5.90], tgt: [4.05, 1.45, 0.35], fov: 32 },
+  hero: { pos: [3.30, 1.50, 7.25], tgt: [2.28, 1.44, 0.25], fov: 29 },
+  wide: { pos: [2.40, 1.55, 6.75], tgt: [2.32, 1.50, 0.20], fov: 32 },
+  desk: { pos: [3.10, 1.76, 5.05], tgt: [0.82, 1.44, 0.35], fov: 29 },
+  ward: { pos: [1.55, 1.42, 5.45], tgt: [4.05, 1.50, 0.35], fov: 31 },
 };
 
 window.setView = (name) => {
