@@ -1,0 +1,7 @@
+*.wav
+*.mp3
+*.parts/
+*.epub
+*.mov
+ch*.txt
+__pycache__/
